@@ -2,7 +2,9 @@
 Type=Application
 Name=PdfCraft
 GenericName=PDF Editor
+GenericName[hu]=PDF-szerkesztő
 Comment=Read, organize, combine, split and secure PDFs
+Comment[hu]=PDF-fájlok olvasása, rendezése, egyesítése, felosztása és védelme
 Exec=pdfcraft %U
 TryExec=pdfcraft
 Icon=ai.storyteller.pdfcraft

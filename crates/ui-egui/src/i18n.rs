@@ -108,6 +108,11 @@ pub fn english_name_for_code(code: &str) -> &str {
 /// The `language` preference value that follows the system locale.
 pub const AUTO: &str = "auto";
 
+/// Only new HU-distribution preferences default to Hungarian; explicit choices remain intact.
+pub const fn default_preference() -> &'static str {
+    if crate::HU_DISTRIBUTION { "hu" } else { AUTO }
+}
+
 /// One UI language PdfCraft offers, when its catalogs are embedded: what the app needs beyond
 /// them. Its name and translations come from craft-i18n.
 pub struct LangInfo {

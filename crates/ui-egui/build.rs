@@ -44,7 +44,7 @@ fn craft_i18n() -> String {
     println!("cargo::rerun-if-env-changed=CRAFT_I18N_DIR");
     println!("cargo::rerun-if-env-changed=CRAFT_I18N_REQUIRED");
     let required = std::env::var("CRAFT_I18N_REQUIRED").is_ok_and(|v| v.trim() == "1");
-    let entries = match std::env::var_os("CRAFT_I18N_DIR").filter(|d| !d.is_empty()) {
+    let mut entries = match std::env::var_os("CRAFT_I18N_DIR").filter(|d| !d.is_empty()) {
         // Not canonicalized: on Windows that gives `\\?\C:\…`, which `include_str!` can't read.
         Some(dir) => match locales(&std::path::PathBuf::from(dir).join("locales")) {
             Ok(entries) => entries,
@@ -61,6 +61,23 @@ fn craft_i18n() -> String {
             Vec::new()
         }
     };
+    // Keep all non-Hungarian catalogs from the pinned upstream checkout. The HU
+    // distribution supplies its own gap-filled Hungarian catalogs without changing
+    // the upstream checkout or the behavior of builds without external catalogs.
+    let hu_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("i18n-hu");
+    let hu_shared = hu_dir.join("common.tsv");
+    let hu_app = hu_dir.join(APP_CATALOG);
+    println!("cargo::rerun-if-changed={}", hu_shared.display());
+    println!("cargo::rerun-if-changed={}", hu_app.display());
+    if !entries.is_empty() {
+        if hu_shared.is_file() && hu_app.is_file() {
+            entries.retain(|(code, _, _)| !code.eq_ignore_ascii_case("hu"));
+            entries.push(("hu".to_owned(), Some(hu_shared), hu_app));
+            entries.sort();
+        } else {
+            println!("cargo::error=The local Hungarian catalogs are missing");
+        }
+    }
     let mut o = String::from("/// (locale, shared catalog, PdfCraft's catalog), one entry per locale; `\"\"` for a missing file.\n");
     o.push_str("pub static CRAFT_I18N: &craft_i18n::Embedded = &[\n");
     for (code, shared, app) in entries {

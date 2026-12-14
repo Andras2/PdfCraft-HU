@@ -18,6 +18,9 @@ pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     ..craft::update::suite::PDFCRAFT
 };
 
+/// The separate Hungarian distribution does not install upstream updates.
+pub const HU_DISTRIBUTION: bool = option_env!("PDFCRAFT_HU_DISTRIBUTION").is_some();
+
 /// PdfCraft as the framework's services know it (the host, About, recovery).
 pub const APP_INFO: craft::host::AppInfo = craft::host::AppInfo { id: "pdfcraft", name: "PdfCraft", version: env!("CARGO_PKG_VERSION") };
 

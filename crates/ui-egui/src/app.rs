@@ -343,7 +343,7 @@ impl PdfCraftApp {
             animation_effects: craft::theme::MotionChoice::System,
             full_screen_escape_exits: true,
             full_screen_fill: true,
-            language: i18n::AUTO.to_string(),
+            language: i18n::default_preference().to_string(),
             ui_scale: None,
             title_bar_choice: Default::default(),
             requires_native_frame: false,
@@ -384,7 +384,7 @@ impl PdfCraftApp {
             last_session: Default::default(),
             session_keeper: Default::default(),
             reload_changed_files: true,
-            update_check_at_start: true,
+            update_check_at_start: !crate::HU_DISTRIBUTION,
             at_exit: None,
             #[cfg(target_os = "windows")]
             save_window_placement: None,
@@ -792,7 +792,7 @@ impl eframe::App for PdfCraftApp {
     /// Starts an update that waits for the exit. On macOS the process ends before the app is dropped.
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         #[cfg(not(target_arch = "wasm32"))]
-        if !crate::settings::is_nightly() {
+        if !crate::HU_DISTRIBUTION && !crate::settings::is_nightly() {
             self.updater.start_pending_update();
         }
         if let Some(at_exit) = self.at_exit.take() {

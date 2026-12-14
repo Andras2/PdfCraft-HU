@@ -351,7 +351,7 @@ pub(super) fn calculate_tab(ui: &mut egui::Ui, d: &mut FieldDraft) {
         (Mode::Notation, Calculate::Notation(expr)) => {
             let label = tl!("Simplified field notation:");
             Field::new(label).id_salt("calc-notation").show(ui, |ui, _| {
-                TextField::new(label, Bind::bound(&mut *expr)).lines(2).placeholder("Price * Quantity").show(ui);
+                TextField::new(label, Bind::bound(&mut *expr)).lines(2).placeholder(tl!("Price * Quantity")).show(ui);
             });
             note(ui, tl!("Field names with + - * / and parentheses; put \\ before spaces in names."));
         }

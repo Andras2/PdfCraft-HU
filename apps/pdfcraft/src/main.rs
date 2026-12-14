@@ -308,7 +308,7 @@ fn main() -> eframe::Result {
     let Some(raw_args) = prepare_launch() else { return Ok(()) };
     // Windows: the update helper is a copy of this program started with `--finish-update`.
     #[cfg(windows)]
-    if !is_nightly()
+    if !pdfcraft_ui_egui::HU_DISTRIBUTION && !is_nightly()
         && let Some(result) = craft_update::self_update::finish(&pdfcraft_ui_egui::UPDATE_APP, &raw_args)
     {
         std::process::exit(i32::from(result.is_err()));
@@ -625,9 +625,9 @@ impl Launch {
 /// The language the interface starts in: the last valid `--language`, else the saved preference,
 /// else the system's, as the app applies them once it is created.
 fn startup_lang(saved: Option<&str>, options: &[(String, String)]) -> pdfcraft_ui_egui::i18n::Lang {
-    use pdfcraft_ui_egui::i18n::{AUTO, Lang, normalize_pref};
+    use pdfcraft_ui_egui::i18n::{Lang, default_preference, normalize_pref};
     let given = options.iter().rev().filter(|(key, _)| key == "language").find_map(|(_, value)| normalize_pref(value));
-    Lang::from_pref(given.or_else(|| saved.and_then(normalize_pref)).unwrap_or(AUTO))
+    Lang::from_pref(given.or_else(|| saved.and_then(normalize_pref)).unwrap_or_else(default_preference))
 }
 
 /// Installs the framework runtime on eframe's context, with the root window's frame and the
@@ -760,7 +760,7 @@ fn app_creator<'a>(
             }
             set_taskbar_icon(window);
         }
-        app.set_startup_update_check(!is_nightly());
+        app.set_startup_update_check(!pdfcraft_ui_egui::HU_DISTRIBUTION && !is_nightly());
         app.printer_source = Some(pdfcraft_ui_egui::system_printers());
         app.two_sided_source = Some(pdfcraft_ui_egui::system_two_sided());
         app.os_key_store_ids = cfg!(any(target_os = "macos", target_os = "windows"));
